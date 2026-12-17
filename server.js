@@ -408,6 +408,73 @@ v1Router.delete('/sessions/:sessionId/callme', (req, res) => {
   return res.status(200).json({ success: true });
 });
 
+// ----------------------------------------------------
+// SCHEDULE CALLBACKS (Web Callback APIs)
+// ----------------------------------------------------
+const scheduledCallbacks = [];
+let nextCallbackKey = 1001;
+
+// GET /v1/callbacks/availability/:businessUnitName
+v1Router.get(['/callbacks/availability/:businessUnitName', '/callbacks/availability'], (req, res) => {
+  const businessUnitName = req.params.businessUnitName || 'DEFAULT';
+  console.log(`[Callback Availability] BU: ${businessUnitName}`);
+  return res.status(200).json([
+    {
+      key: 1,
+      name: 'WC_General',
+      businessUnitName,
+      available: true
+    }
+  ]);
+});
+
+// POST /v1/callbacks
+v1Router.post('/callbacks', (req, res) => {
+  const {
+    callbackQueueKey,
+    contactName,
+    phoneNumber,
+    priority,
+    firstAttemptStartTime,
+    firstAttemptEndTime,
+    secondAttemptStartTime,
+    secondAttemptEndTime,
+    comment
+  } = req.body || {};
+
+  if (!callbackQueueKey || !contactName || !phoneNumber || !firstAttemptStartTime || !firstAttemptEndTime) {
+    return res.status(400).json({
+      errorCode: 400,
+      errorMsg: 'Missing required callback fields (callbackQueueKey, contactName, phoneNumber, firstAttemptStartTime, firstAttemptEndTime)'
+    });
+  }
+
+  const callbackKey = nextCallbackKey++;
+  const record = {
+    callbackKey,
+    status: 'SCHEDULED',
+    callbackQueueKey: Number(callbackQueueKey),
+    contactName: String(contactName).trim(),
+    phoneNumber: String(phoneNumber).trim(),
+    priority: Number(priority || 5),
+    firstAttemptStartTime,
+    firstAttemptEndTime,
+    secondAttemptStartTime: secondAttemptStartTime || null,
+    secondAttemptEndTime: secondAttemptEndTime || null,
+    comment: comment ? String(comment).trim() : '',
+    createdAt: new Date().toISOString()
+  };
+
+  scheduledCallbacks.push(record);
+  console.log(`[Callback Scheduled] #${callbackKey} | ${record.contactName} (${record.phoneNumber}) | ${record.firstAttemptStartTime} -> ${record.firstAttemptEndTime}`);
+  return res.status(201).json(record);
+});
+
+// GET /v1/callbacks (inspect scheduled callbacks)
+v1Router.get('/callbacks', (req, res) => {
+  return res.status(200).json(scheduledCallbacks);
+});
+
 // Mount /v1 and /webinteractionsdk/v1
 app.use('/v1', v1Router);
 app.use('/webinteractionsdk/v1', v1Router);
