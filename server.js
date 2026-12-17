@@ -417,7 +417,6 @@ let nextCallbackKey = 1001;
 // GET /v1/callbacks/availability/:businessUnitName
 v1Router.get(['/callbacks/availability/:businessUnitName', '/callbacks/availability'], (req, res) => {
   const businessUnitName = req.params.businessUnitName || 'DEFAULT';
-  console.log(`[Callback Availability] BU: ${businessUnitName}`);
   return res.status(200).json([
     {
       key: 1,
@@ -466,7 +465,6 @@ v1Router.post('/callbacks', (req, res) => {
   };
 
   scheduledCallbacks.push(record);
-  console.log(`[Callback Scheduled] #${callbackKey} | ${record.contactName} (${record.phoneNumber}) | ${record.firstAttemptStartTime} -> ${record.firstAttemptEndTime}`);
   return res.status(201).json(record);
 });
 
@@ -483,6 +481,11 @@ app.use('/webinteractionsdk/v1', v1Router);
 // MOCK-ONLY AGENT SIDE (no auth, prefix /mock)
 // ----------------------------------------------------
 const mockRouter = express.Router();
+
+// GET /mock/callbacks
+mockRouter.get('/callbacks', (req, res) => {
+  return res.status(200).json({ callbacks: scheduledCallbacks.slice().reverse() });
+});
 
 // GET /mock/sessions
 mockRouter.get('/sessions', (req, res) => {

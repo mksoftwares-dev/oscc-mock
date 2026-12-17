@@ -621,6 +621,14 @@
       <ul class="session-list" id="sessionList">
         <li class="no-sessions">No active sessions</li>
       </ul>
+      <div class="sidebar-header" style="border-top: 1px solid #334155; margin-top: auto;">
+        <span>Scheduled Callbacks</span>
+        <span id="callbackCount"
+          style="font-size: 0.8rem; background: #166534; color: #dcfce7; padding: 2px 6px; border-radius: 4px;">0</span>
+      </div>
+      <ul class="session-list" id="callbackList" style="max-height: 42%; flex: none;">
+        <li class="no-sessions">No scheduled callbacks</li>
+      </ul>
     </div>
 
     <!-- Chat container -->
@@ -1203,6 +1211,41 @@
     // Polling setup: every 2 seconds
     fetchSessions();
     setInterval(fetchSessions, 2000);
+
+    // ---- Scheduled Callbacks polling (every 2s) ----
+    async function fetchCallbacks() {
+      try {
+        const res = await fetch('/mock/callbacks');
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data.callbacks) ? data.callbacks : [];
+        document.getElementById('callbackCount').textContent = list.length;
+        const ul = document.getElementById('callbackList');
+        if (!list.length) {
+          ul.innerHTML = '<li class="no-sessions">No scheduled callbacks</li>';
+          return;
+        }
+        ul.innerHTML = list.map(cb => `
+          <li class="session-item" style="cursor: default;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+              <strong style="color:#f8fafc; font-size:0.88rem;">${escapeHtml(cb.contactName)}</strong>
+              <span style="font-size:0.7rem; background:#166534; color:#dcfce7; padding:1px 6px; border-radius:4px;">#${cb.callbackKey}</span>
+            </div>
+            <div style="font-size:0.78rem; color:#93c5fd; margin-bottom:3px;">${escapeHtml(cb.phoneNumber)}</div>
+            <div style="font-size:0.72rem; color:#cbd5e1; line-height:1.35;">
+              1st: ${escapeHtml(cb.firstAttemptStartTime)} → ${escapeHtml(cb.firstAttemptEndTime)}
+            </div>
+            ${cb.secondAttemptStartTime ? `<div style="font-size:0.72rem; color:#cbd5e1; line-height:1.35;">2nd: ${escapeHtml(cb.secondAttemptStartTime)} → ${escapeHtml(cb.secondAttemptEndTime)}</div>` : ''}
+            ${cb.comment ? `<div style="font-size:0.72rem; color:#94a3b8; margin-top:3px; font-style:italic;">"${escapeHtml(cb.comment)}"</div>` : ''}
+          </li>
+        `).join('');
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    fetchCallbacks();
+    setInterval(fetchCallbacks, 2000);
 
     // ---- Call-me polling: check every 3s when a session is active ----
     let lastCallmeId = null;
