@@ -1237,6 +1237,11 @@
             </div>
             ${cb.secondAttemptStartTime ? `<div style="font-size:0.72rem; color:#cbd5e1; line-height:1.35;">2nd: ${escapeHtml(cb.secondAttemptStartTime)} → ${escapeHtml(cb.secondAttemptEndTime)}</div>` : ''}
             ${cb.comment ? `<div style="font-size:0.72rem; color:#94a3b8; margin-top:3px; font-style:italic;">"${escapeHtml(cb.comment)}"</div>` : ''}
+            ${Array.isArray(cb.contactData) && cb.contactData.length ? `
+              <div style="margin-top:5px; padding-top:5px; border-top:1px solid #334155; display:flex; flex-wrap:wrap; gap:4px;">
+                ${cb.contactData.map(cd => `<span style="font-size:0.68rem; background:#1e293b; color:#e2e8f0; border:1px solid #475569; padding:1px 6px; border-radius:4px;"><b>${escapeHtml(cd.key)}:</b> ${escapeHtml(cd.value)}</span>`).join('')}
+              </div>
+            ` : ''}
           </li>
         `).join('');
       } catch (e) {

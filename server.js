@@ -438,7 +438,8 @@ v1Router.post('/callbacks', (req, res) => {
     firstAttemptEndTime,
     secondAttemptStartTime,
     secondAttemptEndTime,
-    comment
+    comment,
+    contactData
   } = req.body || {};
 
   if (!callbackQueueKey || !contactName || !phoneNumber || !firstAttemptStartTime || !firstAttemptEndTime) {
@@ -461,6 +462,9 @@ v1Router.post('/callbacks', (req, res) => {
     secondAttemptStartTime: secondAttemptStartTime || null,
     secondAttemptEndTime: secondAttemptEndTime || null,
     comment: comment ? String(comment).trim() : '',
+    contactData: Array.isArray(contactData)
+      ? contactData.filter(d => d && d.key !== undefined).map(d => ({ key: String(d.key), value: String(d.value ?? '') }))
+      : [],
     createdAt: new Date().toISOString()
   };
 
